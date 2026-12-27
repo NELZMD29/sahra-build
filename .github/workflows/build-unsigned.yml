@@ -23,6 +23,7 @@ jobs:
         run: |
           cat chunk-* | base64 -d > src.zip
           mkdir src && unzip -q src.zip -d src
+          find src -name '*.b64' | while read f; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
           ls src
       - name: Build unsigned
         working-directory: src
@@ -34,4 +35,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp src/build/app/outputs/flutter-apk/app-release.apk app-unsigned.apk
-          gh release create unsigned-1.8.22 app-unsigned.apk --title "unsigned 1.8.22" --notes "unsigned" || gh release upload unsigned-1.8.22 app-unsigned.apk --clobber
+          gh release delete unsigned --yes --cleanup-tag || true
+          gh release create unsigned app-unsigned.apk --title "Unsigned build" --notes "auto"
