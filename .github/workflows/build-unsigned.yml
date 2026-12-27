@@ -28,6 +28,8 @@ jobs:
       - name: Build unsigned
         working-directory: src
         run: |
+          keytool -genkeypair -v -keystore android/app/dummy.keystore -alias dummy -keyalg RSA -keysize 2048 -validity 365 -storepass dummy123 -keypass dummy123 -dname "CN=dummy"
+          printf 'storePassword=dummy123\nkeyPassword=dummy123\nkeyAlias=dummy\nstoreFile=dummy.keystore\n' > android/key.properties
           flutter pub get
           flutter build apk --release
       - name: Publish unsigned
